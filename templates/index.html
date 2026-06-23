@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  /* Clean, professional hero + feature grid */
+  body { background-color: #f5f8fa; }
+
+  .hero {
+    padding: 56px 0;
+    background: linear-gradient(180deg,#f7fbfc 0%, #eef7fa 100%);
+    border-radius: 12px;
+  }
+  .hero .title { font-size: 2.25rem; font-weight:700; color:#08586b; margin-bottom:6px; }
+  .hero .subtitle { color:#416b6f; font-size:1.05rem; margin-bottom:18px; }
+  .cta-btn {
+    display:inline-block;
+    background:#0d87b2;
+    color:#fff;
+    padding:10px 18px;
+    border-radius:28px;
+    text-decoration:none;
+    font-weight:600;
+    margin-right:10px;
+  }
+  .cta-btn.secondary {
+    background: transparent;
+    color: #0d87b2;
+    border: 1px solid rgba(13,135,178,0.12);
+  }
+  .hero-illus { max-width:420px; width:100%; border-radius:10px; box-shadow: 0 12px 30px rgba(6,40,60,0.07); }
+
+  .features { margin-top:34px; }
+  .feature-card {
+    background:#fff;
+    border-radius:10px;
+    padding:18px;
+    text-align:center;
+    box-shadow: 0 8px 20px rgba(15,40,60,0.04);
+    height:100%;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .feature-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(6,40,60,0.06); }
+  .feature-emoji { font-size:28px; display:block; margin-bottom:8px; }
+  .feature-title { font-weight:650; margin-bottom:6px; color:#083b41; }
+  .feature-desc { color:#6a7778; font-size:0.95rem; margin-bottom:12px; min-height:44px; }
+
+  .section-heading { margin: 36px 0 14px; font-weight:700; color:#083b41; }
+
+  footer.app-footer {
+    background:#083b41;
+    color:#fff;
+    padding:18px 0;
+    margin-top:36px;
+    text-align:center;
+    border-radius:8px;
+  }
+
+  @media (max-width:767px) {
+    .hero { padding:36px 12px; }
+    .hero .title { font-size:1.6rem; }
+  }
+</style>
+
+<div class="container">
+  <!-- HERO -->
+  <div class="hero p-4 mb-4 d-flex flex-wrap align-items-center gap-3">
+    <div style="flex:1 1 420px; min-width:260px;">
+      <div class="title">Welcome to HealthCare AI</div>
+      <div class="subtitle">A lightweight, reliable companion to run quick health checks, save records and get daily tips. Designed for students, clinicians & users.</div>
+
+      <div class="mt-3">
+        <a class="cta-btn" href="{{ url_for('login') }}">Login</a>
+        <a class="cta-btn secondary" href="{{ url_for('register') }}">Sign up</a>
+        
+      </div>
+
+      <div class="mt-4" style="color:#446a6c; font-size:0.95rem;">
+        <strong>Quick start:</strong> After logging in, run a check (Diabetes / Heart / Stroke / Mental) to generate personalized advice and a short action plan.
+      </div>
+    </div>
+
+    <div style="flex:0 1 420px; text-align:center;">
+      <img src="{{ url_for('static', filename='images/hero-image.jpg.jpg') }}" alt="Healthcare" class="hero-illus img-fluid">
+    </div>
+  </div>
+
+  <!-- FEATURES GRID -->
+  <h4 class="section-heading">Main features</h4>
+  <div class="row g-3 features">
+    <div class="col-lg-3 col-md-6">
+      <a class="text-decoration-none" href="{{ url_for('stroke_check') }}">
+        <div class="feature-card h-100">
+          <div class="feature-emoji">🧭</div>
+          <div class="feature-title">Quick Symptom / Risk Checks</div>
+          <div class="feature-desc">Run targeted checks for Stroke, Diabetes, Heart disease, or a PHQ-9 mental screen. Simple forms — instant results.</div>
+          <div><small style="color:#0d87b2; font-weight:600;">Try Stroke Check →</small></div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+      <a class="text-decoration-none" href="{{ url_for('diabetes_check') }}">
+        <div class="feature-card h-100">
+          <div class="feature-emoji">🩸</div>
+          <div class="feature-title">Diabetes Risk Estimation</div>
+          <div class="feature-desc">Enter a few measurements and get a risk estimate, confidence score and a 4-week action plan if needed.</div>
+          <div><small style="color:#0d87b2; font-weight:600;">Open Diabetes Check →</small></div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+      <a class="text-decoration-none" href="{{ url_for('heart_check') }}">
+        <div class="feature-card h-100">
+          <div class="feature-emoji">❤️</div>
+          <div class="feature-title">Heart Health Screening</div>
+          <div class="feature-desc">A structured heart-check form that returns a risk flag and practical next steps based on common clinical features.</div>
+          <div><small style="color:#0d87b2; font-weight:600;">Open Heart Check →</small></div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+      <a class="text-decoration-none" href="{{ url_for('mental_check') }}">
+        <div class="feature-card h-100">
+          <div class="feature-emoji">🧠</div>
+          <div class="feature-title">PHQ-9 Mental Screen</div>
+          <div class="feature-desc">Short, plain-language PHQ-9 questionnaire. Provides a helpful score and suggestions for follow-up when indicated.</div>
+          <div><small style="color:#0d87b2; font-weight:600;">Open Mental Check →</small></div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Secondary features -->
+  <h4 class="section-heading">More you can do</h4>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="feature-card">
+        <div class="feature-emoji">📊</div>
+        <div class="feature-title">View Your Records</div>
+        <div class="feature-desc">All past checks are saved to your account so you can track trends over time and download your history.</div>
+        <div class="mt-2"><a href="{{ url_for('records') }}" class="btn btn-outline-primary btn-sm">See records</a></div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="feature-card">
+        <div class="feature-emoji">💡</div>
+        <div class="feature-title">Daily Health Tips</div>
+        <div class="feature-desc">The dashboard shows 4 rotating, practical tips each day. You can also save your own tips.</div>
+        <div class="mt-2"><a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary btn-sm">Open dashboard</a></div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="feature-card">
+        <div class="feature-emoji">📌</div>
+        <div class="feature-title">Set Reminders</div>
+        <div class="feature-desc">Create medication or appointment reminders and snooze them easily from the dashboard.</div>
+        <div class="mt-2"><a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary btn-sm">Manage reminders</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick note for exam/demo -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="p-3" style="background:#fff; border-radius:10px; box-shadow: 0 6px 18px rgba(6,40,60,0.04);">
+        <strong>Demo tips:</strong>
+        <span style="color:#40686a;">Log in with your test account, run a couple of checks (Diabetes + Heart) and open Saved Programs to show generated plans. The chatbot appears only after login on the dashboard.</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer mt-4">
+    HealthCare AI — lightweight student project · Not a diagnostic tool. © {{ current_year or "" }}
+  </footer>
+</div>
+
+{% endblock %}

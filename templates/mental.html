@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-5">
+  <h3>Mental Check — PHQ-9 (Simple)</h3>
+  <p class="text-muted">
+    In the last 2 weeks, how often did you have each problem?
+    Choose the number that best fits: <strong>0 = Not at all</strong>, <strong>1 = Several days</strong>,
+    <strong>2 = More than half the days</strong>, <strong>3 = Nearly every day</strong>.
+  </p>
+
+  {% set questions = [
+    "Little interest or pleasure in doing things?",
+    "Feeling down, sad, or hopeless?",
+    "Trouble falling asleep, staying asleep, or sleeping too much?",
+    "Feeling tired or having little energy?",
+    "Poor appetite, or eating more than usual?",
+    "Feeling bad about yourself — like you are a failure?",
+    "Trouble paying attention (reading, watching TV, following a conversation)?",
+    "Moving or speaking more slowly than usual, or being restless?",
+    "Thoughts that you would be better off dead or of hurting yourself?"
+  ] %}
+
+  <form method="POST" action="{{ url_for('predict_mental') }}">
+    <div class="row">
+      {% for i in range(0, questions|length) %}
+      <div class="col-md-6 mb-3">
+        <label class="form-label"><strong>Q{{ i+1 }}.</strong> {{ questions[i] }}</label>
+        <select name="phq{{ i+1 }}" class="form-select" required aria-label="PHQ question {{ i+1 }}">
+          <option value="0">0 — Not at all</option>
+          <option value="1">1 — Several days</option>
+          <option value="2">2 — More than half the days</option>
+          <option value="3">3 — Nearly every day</option>
+        </select>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="alert alert-warning mt-3">
+      <strong>Important:</strong> If you selected anything other than "Not at all" for question 9 (thoughts of self-harm),
+      please consider contacting a local health professional or emergency services right away if you feel unsafe.
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-2">Submit</button>
+  </form>
+</div>
+{% endblock %}

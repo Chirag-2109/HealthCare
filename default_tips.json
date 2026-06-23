@@ -1,0 +1,30 @@
+{
+  "General": [
+    "Stay hydrated and maintain a balanced diet with whole foods.",
+    "Aim for at least 30 minutes of moderate physical activity most days.",
+    "Schedule routine checkups with your primary care provider."
+  ],
+  "Diabetes": [
+    "Track fasting glucose for more accurate diabetes checks.",
+    "Reduce intake of refined sugars and processed carbohydrates.",
+    "Aim for consistent meal timing and include fiber-rich foods.",
+    "If available, record your fasting glucose every morning and bring to follow-up visits."
+  ],
+  "Heart Disease": [
+    "Monitor blood pressure regularly and keep a log.",
+    "Limit dietary salt and processed foods; favor vegetables and lean protein.",
+    "Avoid tobacco and get medical advice before starting new exercise if symptomatic.",
+    "Aim for 150 minutes of moderate aerobic activity per week, as tolerated."
+  ],
+  "Mental Health (PHQ-9)": [
+    "If you have severe symptoms or suicidal thoughts, contact emergency services right away.",
+    "Maintain regular sleep routines and avoid excessive caffeine late in the day.",
+    "Practice short daily mindfulness or breathing exercises (5–10 minutes).",
+    "Consider talking to a trusted friend or family member and seek professional help if symptoms worsen."
+  ],
+  "BMI": [
+    "Maintain a balanced diet and avoid extreme calorie restriction.",
+    "Combine aerobic activity with two sessions of light strength training per week.",
+    "If underweight or unexplained weight change occurs, consult a clinician."
+  ]
+}

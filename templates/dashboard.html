@@ -1,0 +1,1080 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ================= Dashboard Styles ================= -->
+<style>
+  :root {
+    --card-bg: #ffffff;
+    --muted: #6b7174;
+    --accent: #009688;
+  }
+  .layout { padding: 20px; }
+  .layout .row.gx-3 { align-items:stretch; }
+
+  aside.col-lg-3 { display:flex; flex-direction:column; }
+  .sidebar {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.06);
+    height: 100%;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    overflow:visible;
+  }
+  .menu-btn {
+    display:flex; gap:10px; align-items:center; padding:10px; margin-bottom:8px;
+    border-radius:8px; color:#2f3a3a; text-decoration:none;
+    border:1px solid #eef2f2;
+  }
+  .menu-btn:hover { background: rgba(0,150,136,.06); color: #007f74; transform: translateX(3px); }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.06);
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; font-weight:600; margin-bottom:10px;
+    color: #233;
+  }
+  .kpi-inline {
+    display:inline-flex; gap:12px; padding:10px 14px; border-radius:10px;
+    background:#f4fbfa; border:1px solid #e6f3f1; min-width:140px; margin-right:12px;
+  }
+
+  .small-title { font-size: 0.85rem; color: var(--muted); }
+  .big-num { font-size: 1.4rem; font-weight:700; color: #233; }
+
+  .placeholder { border: 2px dashed #d6e2e0; color: #7d8c8b; background: #f9fcfc; border-radius: 10px; min-height:120px; display:flex; align-items:center; justify-content:center; padding:12px; }
+
+  .timeline {
+    border-left: 2px solid #e9ecef;
+    padding-left: 12px;
+  }
+  .timeline-item {
+    position: relative;
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #eef6f5;
+  }
+  .timeline-badge {
+    display:inline-block;
+    background:#00bfa5;
+    color:#fff;
+    padding:6px 10px;
+    border-radius:8px;
+    font-size:0.8rem;
+    margin-bottom:6px;
+  }
+
+  .recent-changes-list { max-height: 220px; overflow-y: auto; padding-right: 6px; }
+
+  .saved-programs-card { width: 100%; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.04); background: #fff; padding: 12px; }
+  .saved-programs-list { max-height: 120px; overflow-y: auto; padding-right: 8px; }
+  .saved-programs-list .prog-item { display:flex; justify-content:space-between; align-items:center; padding:14px; border-radius:6px; background:#fbfcfc; margin-bottom:8px; border: 1px solid #eef2f2; }
+  .saved-programs-list .prog-item .meta { color: var(--muted); font-size:0.9rem; }
+  .saved-programs-list::-webkit-scrollbar { width: 10px; }
+  .saved-programs-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.06); border-radius:8px; }
+
+  .tips-card { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
+  .tips-card .card-body { padding:8px; display:flex; flex-direction:column; min-height:0; }
+  .tips-list { overflow-y:auto; padding-right:6px; min-height:0; }
+
+  .today-tasks, .todays-tasks, .todayTasks { display:none !important; }
+
+  .meter-wrap { display:flex; align-items:center; gap:16px; }
+  .meter-svg { width:120px; height:120px; }
+  .meter-center { font-weight:700; font-size:1.25rem; text-align:center; }
+  .meter-label { font-size:0.85rem; color:var(--muted); }
+
+  .overview-card {
+    background: linear-gradient(180deg, #0b5a78 0%, #0e7aa3 100%);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(6, 40, 60, 0.18);
+  }
+  .overview-card .title { font-size: 1.2rem; font-weight:700; margin:0; display:flex; align-items:center; gap:10px; }
+  .overview-card .subtitle { color: rgba(255,255,255,0.9); margin-top:4px; display:block; }
+  .overview-kpis { display:flex; gap:14px; margin-left: 8px; align-items:center; flex-wrap:wrap; }
+  .overview-kpi {
+    background: rgba(255,255,255,0.08);
+    padding: 12px 16px;
+    border-radius: 10px;
+    min-width:120px;
+    text-align:left;
+  }
+  .overview-kpi .label { font-size:0.85rem; color: rgba(255,255,255,0.85); }
+  .overview-kpi .value { font-size:1.25rem; font-weight:700; margin-top:4px; color:#fff; }
+  .overview-right { display:flex; align-items:center; gap:12px; }
+  .overview-small { color: rgba(255,255,255,0.85); font-size:0.85rem; text-align:right; }
+  .btn-full-report { border:1px solid rgba(255,255,255,0.12); color:#fff; background: transparent; }
+  .risk-pill { font-weight:700; padding:6px 10px; border-radius:8px; display:inline-block; }
+  .risk-good { background: rgba(0,200,160,0.18); color: #b9ffee; }
+  .risk-fair { background: rgba(255,193,7,0.14); color: #fff7d1; }
+  .risk-bad  { background: rgba(233,30,99,0.12); color: #ffd6e6; }
+
+  @media (max-width: 991px) {
+    .kpi-inline { min-width:110px; }
+    .recent-changes-list { max-height: 260px; }
+    .saved-programs-list { max-height: 160px; }
+  }
+</style>
+
+<div class="container-fluid layout">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="row mb-3">
+        <div class="col-12">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="row gx-3">
+
+    <!-- Sidebar -->
+    <aside class="col-lg-3">
+      <div class="sidebar" id="sidebarColumn">
+        <nav class="mb-3">
+          <a class="menu-btn d-block" href="{{ url_for('dashboard') }}">🏠 Overview</a>
+          <a class="menu-btn d-block" href="{{ url_for('stroke_check') }}">🫀 Stroke Check</a>
+          <a class="menu-btn d-block" href="{{ url_for('diabetes_check') }}">🩸 Diabetes Check</a>
+          <a class="menu-btn d-block" href="{{ url_for('heart_check') }}">❤️ Heart Check</a>
+          <a class="menu-btn d-block" href="{{ url_for('mental_check') }}">🧠 Mental Check</a>
+        </nav>
+
+        <div class="card mb-3">
+          <div class="card-header"><span>📂 Health Records</span></div>
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div>
+              <div class="big-num">{{ records_count or 0 }}</div>
+              <small class="text-muted">total entries</small>
+            </div>
+            <div>
+              <a href="{{ url_for('records') }}" class="btn btn-outline-primary btn-sm">See</a>
+            </div>
+          </div>
+          <small class="text-muted">View and manage past analyses</small>
+        </div>
+
+        <!-- Reminders card -->
+        <div class="card mb-3">
+          <div class="card-header"><span>💊 Reminders</span></div>
+
+          <form action="{{ url_for('add_reminder') }}" method="POST" class="reminder-form mb-3">
+            <div class="mb-2">
+              <input name="reminder_title" class="form-control form-control-sm" placeholder="Title (e.g. Morning Pills)" required>
+            </div>
+            <div class="d-flex gap-2 mb-2">
+              <input name="reminder_time" type="time" class="form-control form-control-sm" required>
+              <select name="reminder_repeat" class="form-select form-select-sm" style="width:120px;">
+                <option value="Once">Once</option>
+                <option value="Daily">Daily</option>
+                <option value="Weekly">Weekly</option>
+              </select>
+            </div>
+            <div class="d-flex">
+              <button class="btn btn-primary btn-sm w-100" type="submit">Set Reminder</button>
+            </div>
+          </form>
+
+          <ul class="list-unstyled mb-0" id="sidebarRemindersList">
+            {% if reminders and reminders|length > 0 %}
+              <li class="text-success mb-2">You have {{ reminders|length }} reminders</li>
+              {% set r = reminders[0] %}
+              <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <div>
+                  <strong>{{ r.title }}</strong><br>
+                  <small class="text-muted">
+                    {% if r.time %}{{ r.time }}{% else %}--{% endif %} — {{ r.repeat|capitalize }}
+                  </small>
+                </div>
+                <div class="btn-group">
+                  <form action="{{ url_for('snooze_reminder', reminder_id=r.id) }}" method="post" style="display:inline;">
+                    <button class="btn btn-outline-secondary btn-sm" type="submit">Snooze</button>
+                  </form>
+                  <form action="{{ url_for('delete_reminder', reminder_id=r.id) }}" method="post" style="display:inline;">
+                    <button class="btn btn-danger btn-sm" type="submit">🗑</button>
+                  </form>
+                </div>
+              </li>
+            {% else %}
+              <li class="text-muted">No reminders yet.</li>
+            {% endif %}
+          </ul>
+
+          <div class="mt-2">
+            <a href="{{ url_for('view_reminders') }}" class="btn btn-link btn-sm">View all reminders</a>
+
+          </div>
+        </div>
+
+        <!-- Tips grouped by disease -->
+        <div class="card tips-card mb-0">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span>💡 Quick Tips</span>
+            <small class="text-muted">Rotating daily — 4 tips</small>
+          </div>
+
+          <div class="card-body p-2">
+            <form action="{{ url_for('add_tip') }}" method="POST" class="mb-2">
+              <div class="input-group input-group-sm">
+                <input name="tip" class="form-control form-control-sm" placeholder="Add a quick tip" required>
+                <select name="disease" class="form-select form-select-sm" style="width:130px;">
+                  <option value="General">General</option>
+                  <option value="Diabetes">Diabetes</option>
+                  <option value="Heart Disease">Heart Disease</option>
+                  <option value="Mental Health (PHQ-9)">Mental Health</option>
+                  <option value="BMI">BMI</option>
+                </select>
+                <button class="btn btn-primary" type="submit">Add</button>
+              </div>
+            </form>
+
+            <div class="tips-list" id="rotatingTips" style="flex:1 1 auto; min-height:0;">
+              <div class="text-muted">Loading today's tips…</div>
+            </div>
+
+            <!-- expose server-side saved tips to JS -->
+            <script type="application/json" id="serverTipsJson">{{ recommendations | tojson | safe }}</script>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="col-lg-9">
+
+      <!-- Overview banner -->
+      <div class="row mb-3">
+        <div class="col-12">
+          {% set all_data = series_data.get('All') if series_data else None %}
+          {% set all_vals = all_data['values'] if all_data and all_data.get('values') else [] %}
+          {% set all_dates = all_data['dates'] if all_data and all_data.get('dates') else [] %}
+
+          {% if all_vals|length > 0 %}
+            {% set latest_val = all_vals[all_vals|length - 1] %}
+            {% set latest_date = all_dates[all_dates|length - 1] if all_dates|length > 0 else None %}
+            {% set avg_val = (all_vals | sum) / (all_vals | length) %}
+          {% else %}
+            {% set latest_val = None %}
+            {% set latest_date = None %}
+            {% set avg_val = None %}
+          {% endif %}
+
+          <div class="overview-card">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <div class="title">📊 Overview</div>
+                <div class="subtitle">Your personal health dashboard</div>
+
+                <div class="overview-kpis mt-3">
+                  <div class="overview-kpi">
+                    <div class="label">Records</div>
+                    <div class="value">{{ records_count | default(0) }}</div>
+                  </div>
+
+                  <div class="overview-kpi">
+                    <div class="label">Conditions</div>
+                    <div class="value">{{ diseases_count | default(0) }}</div>
+                  </div>
+
+                  <div class="overview-kpi">
+                    <div class="label">Average risk</div>
+                    <div class="value">
+                      {% if avg_val is not none %}
+                        {{ (avg_val | float) | round(1) }}%
+                      {% else %}
+                        —
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <div class="overview-kpi">
+                    <div class="label">Latest risk</div>
+                    <div class="value">
+                      {% if latest_val is not none %}
+                        {{ (latest_val | float) | round(1) }}%
+                      {% else %}
+                        —
+                      {% endif %}
+                    </div>
+                    <div class="overview-small mt-1">
+                      {% if latest_date %}
+                        Last: {{ latest_date }}
+                      {% else %}
+                        No recent checks
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="overview-right text-end">
+                <div>
+                  {% set rv = latest_val if latest_val is not none else (avg_val if avg_val is not none else -1) %}
+                  {% if rv == -1 %}
+                    <div class="risk-pill risk-fair">No data</div>
+                  {% elif rv < 30 %}
+                    <div class="risk-pill risk-good">Low</div>
+                  {% elif rv < 70 %}
+                    <div class="risk-pill risk-fair">Moderate</div>
+                  {% else %}
+                    <div class="risk-pill risk-bad">High</div>
+                  {% endif %}
+                </div>
+
+                <div style="min-width:120px;">
+                  <a class="btn btn-sm btn-full-report" href="{{ url_for('records') }}">Full Report</a>
+                  <div class="overview-small mt-2">Updated: {{ (latest_date or '') }}</div>
+                  <div class="overview-small mt-1">Health index: {{ health_index | default(0) }}%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk Trend -->
+      <div class="row g-3 mb-3">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header"><span>📈 Risk Trend</span></div>
+
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="fw-semibold">Select condition</div>
+              <div class="d-flex align-items-center" style="gap:10px;">
+                <select id="seriesSelect" class="form-select form-select-sm" style="width:220px;">
+                  {% if series_keys %}
+                    {% for key in series_keys %}
+                      <option value="{{ key }}">{{ key }}</option>
+                    {% endfor %}
+                  {% else %}
+                    <option value="All">All</option>
+                  {% endif %}
+                </select>
+                <div id="seriesLatest" class="small text-muted" style="min-width:220px; text-align:right;">Latest: —</div>
+              </div>
+            </div>
+
+            <div>
+              {% if series_data %}
+                <canvas id="riskChart"></canvas>
+                <div id="seriesLatestUnder" class="mt-2 small text-center text-muted"></div>
+              {% else %}
+                <div class="placeholder">No data yet — run an analysis</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Changes -->
+      <div class="row g-3 mb-3">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header"><span>🔄 Recent Changes</span></div>
+
+            <div class="recent-changes-list">
+              <div class="timeline p-2">
+                {% if recent_changes %}
+                  {% for c in recent_changes %}
+                    <div class="timeline-item">
+                      <div class="timeline-badge">{{ c.date }}</div>
+                      <div class="mt-2">
+                        <strong>{{ c.title }}</strong>
+                        {% if c.note %} — {{ c.note }}{% endif %}
+                        {% if c.id %} &nbsp;<a href="#" class="small recent-view" data-id="{{ c.id }}">View</a>{% endif %}
+                      </div>
+                    </div>
+                  {% endfor %}
+                {% else %}
+                  <p class="text-muted m-2">No changes recorded.</p>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="mt-2 small text-muted">Showing latest entries — scroll to view older changes.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom widgets -->
+      <div class="row g-3">
+        <div class="col-lg-4">
+          <div class="card" id="bmiCard">
+            <div class="card-header"><span>⚖️ BMI Calculator</span></div>
+            <div class="card-body">
+              <form action="{{ url_for('bmi') }}" method="POST" class="bmi-form">
+                <div class="form-row mb-2">
+                  <label class="form-label small">Weight (kg)</label>
+                  <input type="number" step="0.1" name="weight" class="form-control form-control-sm" required>
+                </div>
+                <div class="form-row mb-2">
+                  <label class="form-label small">Height (cm)</label>
+                  <input type="number" step="0.1" name="height" class="form-control form-control-sm" required>
+                </div>
+                <div class="mt-2">
+                  <button class="btn btn-success btn-sm" type="submit">Calculate BMI</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wellness Meter -->
+        <div class="col-lg-4">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span>🩺 Wellness Meter</span>
+              <small class="text-muted">Personal health index</small>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+              <div class="meter-wrap">
+                <svg class="meter-svg" viewBox="0 0 120 120" role="img" aria-label="Wellness meter">
+                  <defs>
+                    <linearGradient id="meterGrad" x1="0%" x2="100%">
+                      <stop offset="0%" stop-color="#00bfa5" />
+                      <stop offset="100%" stop-color="#2e7dff" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="50" stroke="#eef6f4" stroke-width="12" fill="none" />
+                  <circle id="meterArc" cx="60" cy="60" r="50" stroke="url(#meterGrad)" stroke-width="12" fill="none" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="314" stroke-dashoffset="314"></circle>
+                  <text id="meterVal" x="60" y="62" text-anchor="middle" class="meter-center">--%</text>
+                </svg>
+                <div style="max-width:180px;">
+                  <div id="meterStatus" class="meter-label">Status: —</div>
+                  <div style="height:8px"></div>
+                  <div class="small text-muted">Score based on latest predictions</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card">
+            <div class="card-header"><span>🩺 Risk Breakdown</span></div>
+            <div class="card-body">
+              {% if breakdown_labels and breakdown_counts %}
+                <canvas id="breakdownChart"></canvas>
+              {% else %}
+                <div class="placeholder">No breakdown yet — run predictions</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Saved Programs -->
+  <div class="row mt-3">
+    <div class="col-12">
+      <div class="saved-programs-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="mb-0">📋 Saved Programs</h5>
+          <small class="text-muted">Showing newest first — scroll to see more</small>
+        </div>
+
+        {% if programs and programs|length > 0 %}
+          <div class="saved-programs-list">
+            {% for p in programs %}
+              {% set weeks_count = (p.plan.weeks|length) if (p.plan and p.plan.weeks is defined) else (p.plan.get('weeks')|length if p.plan else 0) %}
+              <div class="prog-item">
+                <div>
+                  <div style="font-weight:700;">{{ p.title or 'Saved Program' }}</div>
+                  <div class="meta">{{ p.disease or 'General' }} · saved {{ p.created_at or '' }}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-weight:700;">Weeks: {{ weeks_count or 0 }}</div>
+                  <div class="mt-1">
+                    <a href="{{ url_for('view_program', program_id=p.id) }}" class="btn btn-outline-primary btn-sm">Open</a>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="mt-2 d-flex justify-content-between align-items-center">
+            <small class="text-muted">Only two items shown at once; scroll to view older saved plans.</small>
+            <div>
+              <a href="{{ url_for('records') }}" class="btn btn-outline-secondary btn-sm">All records</a>
+            </div>
+          </div>
+        {% else %}
+          <div class="text-muted small p-2">No saved programs yet. Generate a plan from a check and click "Save Plan" to have it appear here.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div> <!-- /.container-fluid -->
+
+<!-- View modal -->
+<div class="modal fade" id="viewRecordModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="viewRecordTitle">Record</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Disease:</strong> <span id="viewRecordDisease"></span></p>
+        <p><strong>Date:</strong> <span id="viewRecordDate"></span></p>
+        <hr>
+        <p><strong>Prediction / Details</strong></p>
+        <pre id="viewRecordPrediction" style="white-space:pre-wrap; word-break:break-word; background:#f8f9fa; padding:12px; border-radius:6px;"></pre>
+      </div>
+      <div class="modal-footer">
+        <a id="viewRecordOpenFull" class="btn btn-sm btn-outline-secondary" href="#">Open full page</a>
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- All reminders modal -->
+<div class="modal fade" id="allRemindersModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-md">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">All Reminders</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="allRemindersBody">
+        <div class="text-center text-muted">Loading…</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chat widget (show/hide depends on server rendering session.user_id) -->
+{% if session.get('user_id') %}
+<style>
+  #chatWidgetBtn { position: fixed; right: 20px; bottom: 20px; z-index: 1050; width:56px; height:56px; border-radius:50%; box-shadow: 0 6px 18px rgba(0,0,0,0.15); background: linear-gradient(135deg,#007bff,#00bfa5); color:#fff; border:none; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  #chatPanel { position: fixed; right: 20px; bottom: 86px; z-index: 1050; width: 360px; max-width: calc(100% - 40px); background: #fff; border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.2); overflow: hidden; display: none; flex-direction: column; }
+  #chatPanelHeader { padding:10px 12px; background:#f6f9ff; font-weight:700; display:flex; align-items:center; justify-content:space-between; }
+  #chatPanelBody { padding:10px; height: 300px; overflow-y:auto; background: #fbfdff; }
+  .chatMsg { margin-bottom:8px; display:flex; gap:8px; }
+  .chatMsg.user { justify-content:flex-end; }
+  .bubble { max-width:78%; padding:8px 10px; border-radius:10px; background:#e9f7ff; }
+  .bubble.user { background:#cfeef5; }
+  .chatInputBar { display:flex; gap:8px; padding:10px; border-top:1px solid #eef6ff; background:#fff; }
+  .chatInputBar input { flex:1; padding:8px 10px; border-radius:8px; border:1px solid #e6eef5; }
+</style>
+
+<small style="font-size:0.75rem; color:#888; position:fixed; right:90px; bottom:22px; z-index:1050;">AI assistant (not a doctor)</small>
+<button id="chatWidgetBtn" aria-label="Chat help">💬</button>
+
+<div id="chatPanel" role="dialog" aria-label="Assistant chat">
+  <div id="chatPanelHeader">
+    <div>Assistant</div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <small class="chatSmall">Quick help</small>
+      <button id="chatCloseBtn" class="btn btn-sm btn-light">✕</button>
+    </div>
+  </div>
+  <div id="chatPanelBody" aria-live="polite"></div>
+  <div class="chatInputBar">
+    <input id="chatInput" placeholder="Ask me about results, tips, or how to use the app..." />
+    <button id="chatSendBtn" class="btn btn-primary btn-sm">Send</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const btn = document.getElementById('chatWidgetBtn');
+  const panel = document.getElementById('chatPanel');
+  const closeBtn = document.getElementById('chatCloseBtn');
+  const body = document.getElementById('chatPanelBody');
+  const input = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('chatSendBtn');
+
+  function showPanel() { panel.style.display = 'flex'; input.focus(); }
+  function hidePanel() { panel.style.display = 'none'; }
+
+  btn.addEventListener('click', showPanel);
+  closeBtn.addEventListener('click', hidePanel);
+
+  function appendMessage(text, who='bot') {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'chatMsg ' + (who === 'user' ? 'user' : 'bot');
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble ' + (who === 'user' ? 'user' : 'bot');
+    bubble.textContent = text;
+    wrapper.appendChild(bubble);
+    body.appendChild(wrapper);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  async function sendMessage() {
+    const msg = input.value.trim();
+    if (!msg) return;
+    appendMessage(msg, 'user');
+    input.value = '';
+    appendMessage('Thinking…', 'bot');
+    const lastBot = body.lastChild;
+
+    try {
+      const res = await fetch('/chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ message: msg })
+      });
+      const data = await res.json();
+      if (lastBot) lastBot.remove();
+      if (data && data.ok) {
+        appendMessage(data.reply || "Sorry, I couldn't form a reply.");
+      } else if (data && data.error) {
+        appendMessage("Error: " + data.error);
+      } else {
+        appendMessage("Unexpected response from server.");
+      }
+    } catch (err) {
+      if (lastBot) lastBot.remove();
+      appendMessage("Network error. Try again.");
+      console.error(err);
+    }
+  }
+
+  sendBtn.addEventListener('click', sendMessage);
+  input.addEventListener('keydown', function(e){ if (e.key === 'Enter') sendMessage(); });
+
+  appendMessage("Hi! I can explain results, suggest tips, and help you use this app. Try: 'Explain my last diabetes result' or 'Tips for heart'.");
+})();
+</script>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{% if series_data %}
+<script>
+(function() {
+  const seriesData = {{ series_data | tojson | safe }};
+  const seriesKeys = {{ series_keys | tojson | safe }};
+
+  // helper to produce simple short x labels from possibly verbose datetime strings
+  function niceLabel(lbl) {
+    if (!lbl) return '';
+    // try parse ISO / common date formats
+    const d = new Date(lbl);
+    if (!isNaN(d.getTime())) {
+      try {
+        const opts = { month: 'short', day: 'numeric' };
+        return d.toLocaleDateString(undefined, opts);
+      } catch(e) {
+        return d.getDate() + '/' + (d.getMonth()+1);
+      }
+    }
+    // fallback: if it's like "2024-05-01 12:34:56" cut time portion
+    const parts = String(lbl).split(' ');
+    return parts[0].slice(0, 16);
+  }
+
+  const ctxEl = document.getElementById('riskChart');
+  const selectEl = document.getElementById('seriesSelect');
+  const latestHeaderEl = document.getElementById('seriesLatest');
+  const latestUnderEl = document.getElementById('seriesLatestUnder');
+  if (!ctxEl || !selectEl) return;
+
+  // ensure client-side seriesKeys don't contain 'General' or 'All' duplicates
+  let clientKeys = (seriesKeys || Object.keys(seriesData || {})).filter(k => k && k.toLowerCase() !== 'general');
+  if (!clientKeys.includes('All') && seriesData['All']) clientKeys.unshift('All');
+
+  let currentKey = clientKeys.length ? clientKeys[0] : (Object.keys(seriesData || {})[0] || null);
+  if (!currentKey) return;
+
+  function pointColors(values) {
+    return values.map(v => {
+      if (v <= 30) return 'rgba(76,175,80,0.9)';
+      if (v <= 70) return 'rgba(255,193,7,0.9)';
+      return 'rgba(233,30,99,0.95)';
+    });
+  }
+
+  // create nicely formatted labels from original labels
+  function formatForChart(dates) {
+    return (dates||[]).map(d => niceLabel(d));
+  }
+
+  const initLabelsRaw = (seriesData[currentKey] && seriesData[currentKey].dates) || [];
+  const initValues = (seriesData[currentKey] && seriesData[currentKey].values) || [];
+  const initLabels = formatForChart(initLabelsRaw);
+
+  const ctx = ctxEl.getContext('2d');
+  const riskChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: initLabels,
+      datasets: [{
+        label: currentKey + ' - Score',
+        data: initValues,
+        fill: true,
+        tension: 0.25,
+        backgroundColor: 'rgba(2,136,209,0.10)',
+        borderColor: 'rgba(2,136,209,0.9)',
+        pointRadius: 4,
+        pointBackgroundColor: pointColors(initValues),
+        pointHoverRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'nearest', intersect: false },
+      scales: {
+        y: {
+          beginAtZero: true,
+          suggestedMax: 100,
+          title: { display: true, text: 'Score / Probability (%)' }
+        },
+        x: {
+  ticks: {
+    display: false   // 🚀 hides all labels on the X-axis
+  },
+  grid: {
+    drawTicks: false // optional: hides the little tick marks too
+  }
+}
+},
+      plugins: {
+        legend: { display: true },
+        tooltip: {
+          callbacks: {
+            title: function(tooltipItems) {
+              const idx = tooltipItems[0].dataIndex;
+              // show original (unshortened) date if available
+              const rawDates = (seriesData[currentKey] && seriesData[currentKey].dates) || [];
+              return rawDates[idx] || tooltipItems[0].label || '';
+            },
+            label: function(context) {
+              const idx = context.dataIndex;
+              const value = context.parsed.y;
+              const raw = (seriesData[currentKey] && seriesData[currentKey].raw && seriesData[currentKey].raw[idx]) ? seriesData[currentKey].raw[idx] : '';
+              return (raw ? `${value} — ${raw}` : `${value}`);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  function updateLatestBadge(key) {
+    const sd = seriesData[key] || {dates: [], values: [], raw: []};
+    const L = sd.dates.length;
+    if (!latestHeaderEl) return;
+    if (L === 0) {
+      latestHeaderEl.innerText = 'Latest: —';
+      if (latestUnderEl) latestUnderEl.innerText = '';
+      return;
+    }
+    const idx = L - 1;
+    const date = sd.dates[idx];
+    const val = sd.values[idx];
+    const raw = sd.raw[idx];
+    latestHeaderEl.innerText = `Latest: ${val} — ${raw || ''} (${niceLabel(date)})`;
+    if (latestUnderEl) latestUnderEl.innerText = `Latest ${key}: ${val} — ${raw || ''} (${niceLabel(date)})`;
+  }
+
+  // populate select with clientKeys
+  selectEl.innerHTML = '';
+  clientKeys.forEach(k => {
+    const opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = k;
+    selectEl.appendChild(opt);
+  });
+
+  selectEl.value = currentKey;
+  updateLatestBadge(currentKey);
+
+  selectEl.addEventListener('change', function() {
+    const k = this.value;
+    const sd = seriesData[k] || {dates: [], values: [], raw: []};
+    const formatted = formatForChart(sd.dates || []);
+    riskChart.data.labels = formatted;
+    riskChart.data.datasets[0].data = sd.values || [];
+    riskChart.data.datasets[0].pointBackgroundColor = pointColors(sd.values || []);
+    riskChart.data.datasets[0].label = k + ' - Score';
+    const maxVal = Math.max(...(sd.values.length ? sd.values : [100]), 100);
+    riskChart.options.scales.y.suggestedMax = Math.ceil(maxVal * 1.1);
+    riskChart.update();
+    updateLatestBadge(k);
+  });
+
+})();
+</script>
+{% endif %}
+
+{% if breakdown_labels and breakdown_counts %}
+<script>
+(function() {
+  // receive raw arrays
+  const rawLabels = {{ breakdown_labels | tojson | safe }};
+  const rawCounts = {{ breakdown_counts | tojson | safe }};
+
+  // filter out 'General' and 'All' from pie
+  const labels = [];
+  const counts = [];
+  for (let i=0;i<rawLabels.length;i++) {
+    const lab = rawLabels[i];
+    if (!lab) continue;
+    const low = String(lab).toLowerCase();
+    if (low === 'general' || low === 'all') continue;
+    labels.push(lab);
+    counts.push(rawCounts[i]);
+  }
+
+  const el = document.getElementById('breakdownChart');
+  if (!el) return;
+  const ctx = el.getContext('2d');
+
+  new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: counts,
+        backgroundColor: [
+          'rgba(86, 196, 184, 0.9)',
+          'rgba(86, 151, 218, 0.9)',
+          'rgba(255, 211, 112, 0.9)',
+          'rgba(245, 142, 184, 0.9)',
+          'rgba(156, 39, 176, 0.6)',
+          'rgba(76, 175, 80, 0.6)'
+        ]
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: { legend: { display: true } }
+    }
+  });
+})();
+</script>
+{% endif %}
+
+<script>
+// Sidebar sync, rotating tips (robust), wellness meter init
+document.addEventListener('DOMContentLoaded', function() {
+  // sync sidebar to BMI card bottom
+  function syncSidebarToBMICard() {
+    try {
+      const sidebar = document.getElementById('sidebarColumn');
+      const bmi = document.getElementById('bmiCard');
+      if (!sidebar || !bmi) return;
+      const sidebarRect = sidebar.getBoundingClientRect();
+      const bmiRect = bmi.getBoundingClientRect();
+      const desired = bmiRect.bottom - sidebarRect.top;
+      if (desired > 120) {
+        sidebar.style.maxHeight = desired + 'px';
+        sidebar.style.overflow = 'hidden';
+      } else {
+        sidebar.style.maxHeight = '';
+        sidebar.style.overflow = '';
+      }
+    } catch (e) { console.warn('syncSidebarToBMICard', e); }
+  }
+  window.addEventListener('resize', syncSidebarToBMICard);
+  setTimeout(syncSidebarToBMICard, 200);
+
+  // rotating tips: robust reader & dedupe, keeps DB user tips
+  (function(){
+    const tipsContainer = document.getElementById('rotatingTips');
+    const serverJson = document.getElementById('serverTipsJson');
+    const serverTipsRaw = serverJson ? (serverJson.textContent || '[]') : '[]';
+    let serverTips = [];
+    try {
+      serverTips = JSON.parse(serverTipsRaw);
+      if (!Array.isArray(serverTips)) serverTips = [];
+    } catch (e) {
+      console.warn("Could not parse serverTipsJson:", e);
+      serverTips = [];
+    }
+
+    const defaultTips = [
+      {disease:'Diabetes', tip:'Track fasting glucose for more accurate diabetes checks.'},
+      {disease:'Diabetes', tip:'Limit sugary drinks and refined carbs to lower glucose spikes.'},
+      {disease:'Diabetes', tip:'Aim for 30 minutes of moderate activity most days.'},
+      {disease:'Diabetes', tip:'Include fiber and protein in breakfast to stabilize blood sugar.'},
+      {disease:'Heart Disease', tip:'Monitor blood pressure regularly and record readings.'},
+      {disease:'Heart Disease', tip:'Reduce sodium intake and prefer whole foods.'},
+      {disease:'Heart Disease', tip:'Aim for 150 minutes of moderate aerobic activity weekly.'},
+      {disease:'Heart Disease', tip:'Quit smoking and limit alcohol to protect heart health.'},
+      {disease:'Mental Health (PHQ-9)', tip:'Maintain a consistent sleep schedule and routine.'},
+      {disease:'Mental Health (PHQ-9)', tip:'Try brief daily walks to boost mood and reduce stress.'},
+      {disease:'Mental Health (PHQ-9)', tip:'Stay connected — call or meet a friend regularly.'},
+      {disease:'General', tip:'Stay hydrated and take short walking breaks during work.'}
+    ];
+
+    function readTipText(obj) {
+      return (obj && (obj.tip || obj.text || obj.note || obj.description || '')).trim();
+    }
+
+    const normalized = [];
+    serverTips.forEach(s => {
+      const text = readTipText(s);
+      if (!text) return;
+      normalized.push({
+        id: s.id || null,
+        disease: (s.disease || s.category || 'General'),
+        tip: text,
+        source: s.id ? 'user' : (s.source || 'server'),
+        date: s.date || s.created_at || ''
+      });
+    });
+    defaultTips.forEach(d => {
+      normalized.push({ id: null, disease: d.disease || 'General', tip: d.tip || '', source: 'default' });
+    });
+
+    const seenText = new Set();
+    const finalTips = [];
+    normalized.forEach(t => {
+      const k = (t.tip || '').trim();
+      if (!k) return;
+      if (seenText.has(k)) {
+        const already = finalTips.find(ft => ft.tip === k);
+        if (already && already.source === 'default' && t.source === 'user') {
+          const idx = finalTips.indexOf(already);
+          finalTips[idx] = t;
+        }
+        return;
+      }
+      seenText.add(k);
+      finalTips.push(t);
+    });
+
+    function seedFromDate() {
+      const d = new Date();
+      const s = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+      let h = 0; for (let i=0;i<s.length;i++) h = (h<<5) - h + s.charCodeAt(i);
+      return h >>> 0;
+    }
+    function mulberry32(a) {
+      return function() {
+        var t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      }
+    }
+    function shuffleArray(arr, rnd) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    const seed = seedFromDate();
+    const rnd = mulberry32(seed);
+    const shuffled = shuffleArray(finalTips, rnd);
+    const chosen = shuffled.slice(0, 4);
+
+    if (tipsContainer) {
+      tipsContainer.innerHTML = '';
+      if (!chosen.length) {
+        tipsContainer.innerHTML = '<div class="text-muted">No tips available.</div>';
+      } else {
+        const ul = document.createElement('ul');
+        ul.style.paddingLeft = '18px';
+        ul.style.margin = '0';
+        chosen.forEach(t => {
+          const li = document.createElement('li');
+          li.style.marginBottom = '8px';
+          li.innerHTML = `<div style="font-size:0.95rem;">${t.tip}</div><div style="font-size:0.78rem; color:#7d8c8b;">${t.disease} · ${t.source === 'default' ? 'Suggested' : 'Saved'}</div>`;
+          ul.appendChild(li);
+        });
+        tipsContainer.appendChild(ul);
+      }
+    }
+  })();
+
+  // initialize wellness meter
+  (function(){
+    try {
+      const meterArc = document.getElementById('meterArc');
+      const meterVal = document.getElementById('meterVal');
+      const meterStatus = document.getElementById('meterStatus');
+      const R = 50; const circumference = 2 * Math.PI * R;
+      if (meterArc) {
+        // server-provided health_index preferred
+        const serverIndex = {{ health_index | default('null') }};
+        let pct = 0;
+        if (typeof serverIndex === 'number') pct = Math.max(0, Math.min(100, Math.round(serverIndex)));
+        else {
+          const recCount = {{ records_count | default(0) }};
+          const diseaseCount = {{ diseases_count | default(0) }};
+          pct = Math.max(20, Math.min(95, Math.round(50 + (recCount - diseaseCount) * 2)));
+        }
+        const offset = circumference - (circumference * (pct / 100));
+        meterArc.style.strokeDasharray = String(circumference);
+        meterArc.style.transition = 'stroke-dashoffset 900ms ease';
+        setTimeout(() => {
+          meterArc.style.strokeDashoffset = String(offset);
+          meterVal.textContent = pct + '%';
+          if (pct >= 75) meterStatus.textContent = 'Excellent';
+          else if (pct >= 50) meterStatus.textContent = 'Good';
+          else if (pct >= 30) meterStatus.textContent = 'Fair';
+          else meterStatus.textContent = 'Needs attention';
+        }, 120);
+      }
+    } catch (e) { console.warn('meter init', e); }
+  })();
+
+});
+</script>
+<script>
+// Ask for notification permission
+if (Notification.permission !== "granted") {
+    Notification.requestPermission();
+}
+
+// Function to check reminders
+function checkReminders() {
+    fetch("/get_reminders")
+        .then(res => res.json())
+        .then(reminders => {
+            const now = new Date();
+            reminders.forEach(r => {
+                let reminderTime = new Date(r.time);
+
+                // Check if it's within 1 minute
+                if (Math.abs(now - reminderTime) < 60000) {
+                    // Avoid duplicate notifications by tagging
+                    if (!window.lastNotified) window.lastNotified = {};
+                    if (!window.lastNotified[r.id]) {
+                        new Notification("Reminder ⏰", { body: r.title });
+                        window.lastNotified[r.id] = true;
+                    }
+                }
+            });
+        });
+}
+
+// Check every 30 seconds
+setInterval(checkReminders, 30000);
+</script>
+
+
+{% endblock %}

@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  /* Simple modern card look */
+  .result-header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .stat-card { background:#fff; border-radius:10px; padding:16px; box-shadow:0 6px 18px rgba(0,0,0,0.04); }
+  .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-top:14px; }
+  .explain-box { background: linear-gradient(90deg,#f5fffa,#f0fff6); border-radius:10px; padding:16px; margin-top:12px; }
+  .week-accordion .card { border:1px solid #eef2f2; border-radius:8px; margin-bottom:10px; overflow:hidden; }
+  pre.plan-json { background:#f8f9fa; padding:12px; border-radius:6px; overflow:auto; max-height:360px; }
+  @media (max-width:576px){ .result-header { flex-direction:column; align-items:flex-start; } }
+</style>
+
+<div class="container py-4">
+  <!-- Header -->
+  <div class="result-header mb-2">
+    <div>
+      <h2 style="margin:0;">{{ rec.disease or 'Diabetes' }} — Result
+        <span style="color:#d6336c; margin-left:10px; font-weight:600;">{{ prediction }}</span>
+      </h2>
+      <div class="text-muted" style="margin-top:6px;">Checked on: {{ rec.date }}</div>
+    </div>
+
+    <div style="text-align:right;">
+      {# Use normalized percent passed from app.py #}
+      {% set pct = prob_pct %}
+      {% if pct is not none %}
+        {% if pct >= 75 %}
+          {% set risk_label = 'High' %}
+        {% elif pct >= 40 %}
+          {% set risk_label = 'Moderate' %}
+        {% else %}
+          {% set risk_label = 'Low' %}
+        {% endif %}
+      {% else %}
+        {% set risk_label = (plan.risk_bucket|capitalize if plan and plan.risk_bucket else 'Unknown') %}
+      {% endif %}
+
+      <div class="stat-grid" style="min-width:320px; max-width:640px;">
+        <div class="stat-card">
+          <small class="text-muted">Risk</small>
+          <div style="font-weight:700; font-size:1.1rem; margin-top:6px;">{{ risk_label }}</div>
+          <div class="small text-muted">Model assessment</div>
+        </div>
+
+        <div class="stat-card">
+          <small class="text-muted">Confidence</small>
+          <div style="font-weight:700; font-size:1.1rem; margin-top:6px;">
+            {% if pct is not none %} {{ pct }}% {% else %} N/A {% endif %}
+          </div>
+          {% if pct is not none %}
+            <div class="progress" style="height:8px; margin-top:8px; background:#eef6f5;">
+              <div class="progress-bar" role="progressbar" aria-valuenow="{{ pct }}" style="width: {{ pct }}%; background:#e74c3c"></div>
+            </div>
+            <div class="small text-muted mt-1">Model confidence</div>
+          {% endif %}
+        </div>
+
+        <div class="stat-card">
+          <small class="text-muted">Program intensity</small>
+          <div style="font-weight:700; font-size:1.05rem; margin-top:6px;">
+            {{ plan.intensity|default('personalized') }}
+          </div>
+          <div class="small text-muted">Tailored to risk</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Explanation -->
+  <div class="explain-box">
+    <h5 style="margin-top:0;">What this means</h5>
+    <p class="mb-0">
+      {% if pct is not none %}
+        {% if pct >= 75 %}
+          Your result indicates a <strong>higher probability</strong> of diabetes. This short plan focuses on urgent monitoring, booking confirmatory tests (HbA1c / fasting glucose), and early stabilization through targeted diet and safe activity.
+        {% elif pct >= 40 %}
+          Your result indicates a <strong>moderate probability</strong>. The plan emphasizes consistency: structured meals, daily movement, and weekly monitoring to prevent progression.
+        {% else %}
+          Your result indicates <strong>low probability</strong>. The plan focuses on prevention: maintain healthy eating, regular activity, and occasional checks if symptoms or family history are present.
+        {% endif %}
+      {% else %}
+        {# fallback to plan description #}
+        {% if plan and plan.risk_bucket == 'high' %}
+          Your result indicates a <strong>higher probability</strong> of diabetes — follow urgent monitoring guidance.
+        {% elif plan and plan.risk_bucket == 'moderate' %}
+          Moderate probability — follow the consistency-focused plan below.
+        {% else %}
+          Low probability — prevention-focused plan below.
+        {% endif %}
+      {% endif %}
+    </p>
+    <div class="text-muted mt-2">If you have severe symptoms (severe thirst, fainting, confusion) or very high glucose readings, seek medical help immediately.</div>
+  </div>
+
+  <!-- Actions row -->
+  <div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="d-flex align-items-center" style="gap:8px;">
+      <label class="small text-muted mb-0">View:</label>
+      <select id="weeksViewSelect" class="form-select form-select-sm" style="width:150px;">
+        <option value="1" selected>1 week</option>
+        <option value="2">2 weeks</option>
+        <option value="all">All weeks</option>
+      </select>
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button id="savePlanBtn" class="btn btn-success btn-sm">Save Plan</button>
+      <button id="downloadJsonBtn" class="btn btn-outline-secondary btn-sm">Download JSON</button>
+    </div>
+  </div>
+
+  <!-- Plan -->
+  <div class="plan-area mt-4">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h4 style="margin-top:10px; margin-bottom:6px;">{{ plan.title | default('Action Plan') }}</h4>
+        <div class="text-muted">{{ plan.goal | default('') }}</div>
+      </div>
+      <div class="text-muted small">
+        Plan created: {{ plan.created_at if plan.created_at else rec.date }}
+      </div>
+    </div>
+
+    <div class="row mt-3">
+      <div class="col-lg-8">
+        <div id="weekAccordion" class="week-accordion">
+          {% if plan and plan.weeks %}
+            {% for w in plan.weeks %}
+              <div class="card" data-week-index="{{ loop.index0 }}">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <strong>Week {{ loop.index }} — {{ w.week }}</strong>
+                      <div class="text-muted small">{{ w.week }}</div>
+                    </div>
+                    <div>
+                      <button class="btn btn-link btn-sm toggle-week" data-week="{{ loop.index0 }}">Toggle</button>
+                    </div>
+                  </div>
+
+                  <div class="mt-3 week-content">
+                    <div class="list-group">
+                      {% for day in w.days %}
+                        <div class="list-group-item" style="border:0; padding-left:0; padding-right:0;">
+                          <div class="d-flex justify-content-between">
+                            <div><strong>{{ day.day }}</strong></div>
+                          </div>
+                          <ul class="mb-0" style="margin-top:8px;">
+                            {% for t in day.tasks %}
+                              <li style="margin-bottom:6px;">{{ t }}</li>
+                            {% endfor %}
+                          </ul>
+                        </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="placeholder">No plan available.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="stat-card">
+          <small class="text-muted">Plan summary</small>
+          <div style="margin-top:8px;">
+            <strong>Risk:</strong> {{ plan.risk_bucket|capitalize if plan.risk_bucket else risk_label }}<br>
+            <strong>Intensity:</strong> {{ plan.intensity|capitalize if plan.intensity else 'Personalized' }}<br>
+            <strong>Monitor every:</strong> {{ plan.monitoring_every_days if plan.monitoring_every_days else 'As needed' }} days
+          </div>
+
+          <hr>
+
+          <div>
+            <small class="text-muted">Quick tips</small>
+            <ul class="mb-0" style="margin-top:8px;">
+              {% for tip in auto_tips %}
+                <li>{{ tip }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <hr>
+
+          <div>
+            <small class="text-muted">Inputs</small>
+            <ul class="mb-0" style="margin-top:8px;">
+              {% for k,v in inputs.items() %}
+                <li><strong>{{ k }}:</strong> {{ v }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JSON preview (collapsible) -->
+    <div class="mt-3">
+      <details>
+        <summary class="small text-muted">Show plan JSON</summary>
+        <pre class="plan-json" id="planJsonPre">{{ plan_json_raw|default('{}') }}</pre>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- JS: Save + Download + toggles -->
+<script>
+(function(){
+  const rawPlan = {{ plan_for_js | tojson | safe }};
+  const rawPlanString = {{ plan_json_raw | tojson | safe }};
+  const diseaseName = {{ rec.disease|tojson }};
+  const planTitle = rawPlan.title || (diseaseName + " plan") || "Plan";
+
+  // elements
+  const saveBtn = document.getElementById('savePlanBtn');
+  const downloadBtn = document.getElementById('downloadJsonBtn');
+  const weeksSelect = document.getElementById('weeksViewSelect');
+  const weekCards = Array.from(document.querySelectorAll('#weekAccordion .card'));
+
+  // default view is 1 week (select default set in HTML)
+  function updateWeeksView() {
+    const val = weeksSelect.value;
+    let showCount = Infinity;
+    if (val === '1') showCount = 1;
+    else if (val === '2') showCount = 2;
+    weekCards.forEach((card, idx) => {
+      card.style.display = (idx < showCount) ? '' : 'none';
+    });
+  }
+  weeksSelect.addEventListener('change', updateWeeksView);
+  updateWeeksView();
+
+  // toggle week contents
+  document.querySelectorAll('.toggle-week').forEach(btn=>{
+    btn.addEventListener('click', function(){
+      const w = this.getAttribute('data-week');
+      const card = document.querySelector('#weekAccordion .card[data-week-index="'+w+'"]');
+      if (!card) return;
+      const content = card.querySelector('.week-content');
+      if (!content) return;
+      if (getComputedStyle(content).display === 'none') content.style.display = '';
+      else content.style.display = 'none';
+    });
+  });
+
+  // Save plan
+  if (saveBtn) {
+    saveBtn.addEventListener('click', async function(){
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+      try {
+        const payload = { disease: diseaseName || 'Unknown', title: planTitle, plan: rawPlan };
+        const res = await fetch('/save_program', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        if (res.ok && j.view_url) {
+          // navigate to view page
+          window.location.href = j.view_url;
+          return;
+        } else if (res.ok) {
+          alert("Plan saved.");
+        } else {
+          alert("Could not save plan. See console.");
+          console.warn(j);
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Save failed.");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Plan';
+      }
+    });
+  }
+
+  // Download JSON
+  if (downloadBtn) {
+    downloadBtn.addEventListener('click', function(){
+      try {
+        const s = rawPlanString && rawPlanString.length ? rawPlanString : JSON.stringify(rawPlan || {}, null, 2);
+        const blob = new Blob([s], {type: "application/json;charset=utf-8"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (planTitle.replace(/\s+/g,'_').toLowerCase() || 'plan') + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error(err);
+        alert("Could not generate download.");
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

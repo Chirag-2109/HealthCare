@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="m-0">Health Records</h4>
+    <div>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm me-2">Back</a>
+      <a href="{{ url_for('export_records') }}" class="btn btn-outline-primary btn-sm">Export CSV</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      {% if records %}
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Disease</th>
+                <th>Prediction</th>
+                <th>Date</th>
+                <th style="width:170px">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in records %}
+                <tr>
+                  <td>{{ r.id }}</td>
+                  <td>{{ r.disease }}</td>
+                  <td style="max-width:420px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ r.prediction }}</td>
+                  <td>{{ r.date }}</td>
+                  <td>
+                    <button class="btn btn-sm btn-outline-primary btn-view" data-id="{{ r.id }}">View</button>
+
+                    <form class="d-inline delete-form" action="{{ url_for('delete_record', record_id=r.id) }}" method="post">
+                      <button type="button" class="btn btn-sm btn-danger btn-delete" data-id="{{ r.id }}">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="p-3 text-muted">No records yet.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- View record modal -->
+<div class="modal fade" id="viewRecordModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="viewRecordTitle">Record</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Disease:</strong> <span id="viewRecordDisease"></span></p>
+        <p><strong>Date:</strong> <span id="viewRecordDate"></span></p>
+        <hr>
+        <p><strong>Prediction / Details</strong></p>
+        <pre id="viewRecordPrediction" style="white-space:pre-wrap; word-break:break-word; background:#f8f9fa; padding:12px; border-radius:6px;"></pre>
+      </div>
+      <div class="modal-footer">
+        <a id="viewRecordOpenFull" class="btn btn-sm btn-outline-secondary" href="#">Open full page</a>
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body">
+        <p class="mb-3">Are you sure you want to delete this record?</p>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button id="confirmDeleteBtn" type="button" class="btn btn-danger btn-sm">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= JS for modal & delete handling ================= -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // View buttons
+  document.querySelectorAll('.btn-view').forEach(btn => {
+    btn.addEventListener('click', async function() {
+      const id = this.dataset.id;
+      try {
+        const res = await fetch(`/api/record/${id}`);
+        if (!res.ok) {
+          alert("Could not fetch record.");
+          return;
+        }
+        const rec = await res.json();
+        document.getElementById('viewRecordTitle').textContent = `Record #${rec.id}`;
+        document.getElementById('viewRecordDisease').textContent = rec.disease || '—';
+        document.getElementById('viewRecordDate').textContent = rec.date || '—';
+        document.getElementById('viewRecordPrediction').textContent = rec.prediction || '';
+        document.getElementById('viewRecordOpenFull').href = `/view_prediction/${rec.id}`;
+        // show modal
+        const vm = new bootstrap.Modal(document.getElementById('viewRecordModal'));
+        vm.show();
+      } catch (err) {
+        console.error(err);
+        alert("Error loading record.");
+      }
+    });
+  });
+
+  // Delete buttons → open confirmation modal and if confirmed, submit the form
+  let formToDelete = null;
+  document.querySelectorAll('.btn-delete').forEach(btn => {
+    btn.addEventListener('click', function() {
+      // the actual form is the closest .delete-form parent
+      formToDelete = this.closest('form.delete-form');
+      const dm = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+      dm.show();
+    });
+  });
+
+  document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+    if (!formToDelete) return;
+    formToDelete.submit();
+  });
+});
+</script>
+
+{% endblock %}

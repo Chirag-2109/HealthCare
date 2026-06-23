@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+  <h2>Heart Disease Risk Check</h2>
+  <p class="text-muted">Fill in the information below as accurately as you can. The form uses simple choices and examples — we send the numeric values your model expects.</p>
+
+  <form method="POST" action="{{ url_for('predict_heart') }}">
+    <!-- Age -->
+    <div class="mb-3">
+      <label class="form-label">Age (years)</label>
+      <input type="number" name="age" class="form-control" min="1" max="120" placeholder="e.g. 54" required>
+      <small class="form-text text-muted">Enter your age in years.</small>
+    </div>
+
+    <!-- Sex -->
+    <div class="mb-3">
+      <label class="form-label">Sex</label>
+      <select name="sex" class="form-select" required>
+        <option value="">Select</option>
+        <option value="1">Male</option>
+        <option value="0">Female</option>
+      </select>
+      <small class="form-text text-muted">Select the biological sex. (backend uses 1 = Male, 0 = Female)</small>
+    </div>
+
+    <!-- Chest pain type -->
+    <div class="mb-3">
+      <label class="form-label">Chest pain type</label>
+      <select name="cp" class="form-select" required>
+        <option value="">Select type</option>
+        <option value="0">Typical angina (pressure/tightness on exertion)</option>
+        <option value="1">Atypical angina (less typical symptoms)</option>
+        <option value="2">Non-anginal pain (likely not heart-related)</option>
+        <option value="3">Asymptomatic (no chest pain)</option>
+      </select>
+      <small class="form-text text-muted">Choose the description that best matches your chest discomfort.</small>
+    </div>
+
+    <!-- Resting blood pressure -->
+    <div class="mb-3">
+      <label class="form-label">Resting blood pressure (mm Hg)</label>
+      <input type="number" name="trestbps" class="form-control" min="50" max="300" step="1" placeholder="e.g. 130" required>
+      <small class="form-text text-muted">Typical systolic values: 90–200 mm Hg. Enter the number only.</small>
+    </div>
+
+    <!-- Cholesterol -->
+    <div class="mb-3">
+      <label class="form-label">Serum cholesterol (mg/dl)</label>
+      <input type="number" name="chol" class="form-control" min="50" max="1000" step="1" placeholder="e.g. 250" required>
+      <small class="form-text text-muted">Total cholesterol in mg/dl. If unknown, give your best estimate or leave blank not allowed — this field is required.</small>
+    </div>
+
+    <!-- Fasting blood sugar -->
+    <div class="mb-3">
+      <label class="form-label">Fasting blood sugar &gt; 120 mg/dl?</label>
+      <select name="fbs" class="form-select" required>
+        <option value="">Select</option>
+        <option value="1">Yes — fasting blood sugar greater than 120 mg/dl</option>
+        <option value="0">No — fasting blood sugar 120 mg/dl or below</option>
+      </select>
+      <small class="form-text text-muted">If you know your fasting glucose, choose accordingly.</small>
+    </div>
+
+    <!-- Resting ECG -->
+    <div class="mb-3">
+      <label class="form-label">Resting electrocardiographic result</label>
+      <select name="restecg" class="form-select" required>
+        <option value="">Select result</option>
+        <option value="0">Normal</option>
+        <option value="1">ST-T wave abnormality (possible ischemia)</option>
+        <option value="2">Left ventricular hypertrophy (possible abnormality)</option>
+      </select>
+      <small class="form-text text-muted">Choose the ECG summary if known (0–2).</small>
+    </div>
+
+    <!-- Max heart rate -->
+    <div class="mb-3">
+      <label class="form-label">Maximum heart rate achieved (bpm)</label>
+      <input type="number" name="thalach" class="form-control" min="50" max="240" step="1" placeholder="e.g. 150" required>
+      <small class="form-text text-muted">Highest heart rate recorded during exercise test (beats per minute).</small>
+    </div>
+
+    <!-- Exercise induced angina -->
+    <div class="mb-3">
+      <label class="form-label">Did you experience chest pain during exercise (angina)?</label>
+      <select name="exang" class="form-select" required>
+        <option value="">Select</option>
+        <option value="1">Yes</option>
+        <option value="0">No</option>
+      </select>
+      <small class="form-text text-muted">Select 'Yes' if you had chest pain during exertion/testing.</small>
+    </div>
+
+    <!-- ST depression (oldpeak) -->
+    <div class="mb-3">
+      <label class="form-label">ST depression (exercise vs rest)</label>
+      <input type="number" name="oldpeak" class="form-control" step="0.1" min="0" max="10" placeholder="e.g. 1.2" required>
+      <small class="form-text text-muted">A measure from ECG: larger values may indicate more ischemia. Give decimal like 1.2.</small>
+    </div>
+
+    <!-- Slope -->
+    <div class="mb-3">
+      <label class="form-label">Slope of peak exercise ST segment</label>
+      <select name="slope" class="form-select" required>
+        <option value="">Select</option>
+        <option value="0">Upsloping (normal)</option>
+        <option value="1">Flat</option>
+        <option value="2">Downsloping (more concerning)</option>
+      </select>
+      <small class="form-text text-muted">Describes ST segment shape during peak exercise (0–2).</small>
+    </div>
+
+    <!-- Major vessels -->
+    <div class="mb-3">
+      <label class="form-label">Number of major vessels (0–3)</label>
+      <select name="ca" class="form-select" required>
+        <option value="">Select</option>
+        <option value="0">0 — none</option>
+        <option value="1">1 — one vessel</option>
+        <option value="2">2 — two vessels</option>
+        <option value="3">3 — three vessels</option>
+      </select>
+      <small class="form-text text-muted">If unknown, choose the best estimate. (This is used by some clinical datasets.)</small>
+    </div>
+
+    <!-- Thalassemia / Thal -->
+    <div class="mb-3">
+      <label class="form-label">Thalassemia test result (Thal)</label>
+      <select name="thal" class="form-select" required>
+        <option value="">Select</option>
+        <option value="0">Unknown / not available</option>
+        <option value="1">Normal</option>
+        <option value="2">Fixed defect</option>
+        <option value="3">Reversible defect</option>
+      </select>
+      <small class="form-text text-muted">Select the thalassemia/fixable defect status if available.</small>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">Check</button>
+  </form>
+</div>
+{% endblock %}

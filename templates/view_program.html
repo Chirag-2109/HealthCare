@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <h4 class="mb-1">{{ program.title }}</h4>
+              <small class="text-muted">{{ program.disease }} · saved {{ program.created_at }}</small>
+            </div>
+            <div>
+              <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-outline-secondary">Back</a>
+            </div>
+          </div>
+
+          <hr>
+
+          <p><strong>Goal:</strong> {{ program.plan.goal if program.plan and program.plan.goal else '—' }}</p>
+
+          <div class="accordion" id="savedPlanAccordion">
+            {% if program.plan and program.plan.weeks %}
+              {% for w in program.plan.weeks %}
+                {% set week_idx = loop.index0 %}
+                <div class="accordion-item">
+                  <h2 class="accordion-header" id="h{{ week_idx }}">
+                    <button class="accordion-button {{ '' if loop.first else 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#c{{ week_idx }}" aria-expanded="{{ 'true' if loop.first else 'false' }}" aria-controls="c{{ week_idx }}">
+                      {{ w.week }}
+                    </button>
+                  </h2>
+                  <div id="c{{ week_idx }}" class="accordion-collapse collapse {{ 'show' if loop.first else '' }}" aria-labelledby="h{{ week_idx }}" data-bs-parent="#savedPlanAccordion">
+                    <div class="accordion-body">
+                      <div class="row">
+                        {% for day in w.days %}
+                          <div class="col-md-6 mb-3">
+                            <div class="card p-2">
+                              <div class="card-body p-2">
+                                <strong>{{ day.day }}</strong>
+                                <ul class="mb-0 mt-2">
+                                  {% for t in day.tasks %}
+                                    <li>{{ t }}</li>
+                                  {% endfor %}
+                                </ul>
+                              </div>
+                            </div>
+                          </div>
+                        {% endfor %}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="placeholder">No plan details available.</div>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+  <h3>💊 All Reminders</h3>
+
+  {% if reminders %}
+    <ul class="list-group">
+      {% for r in reminders %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <strong>{{ r.title }}</strong><br>
+            <small class="text-muted">
+              {{ r.time }} — {{ r.repeat }}
+            </small>
+          </div>
+          <div class="btn-group">
+            <form action="{{ url_for('snooze_reminder', reminder_id=r.id) }}" method="post" style="display:inline;">
+              <button class="btn btn-outline-secondary btn-sm" type="submit">Snooze</button>
+            </form>
+            <form action="{{ url_for('delete_reminder', reminder_id=r.id) }}" method="post" style="display:inline;">
+              <button class="btn btn-danger btn-sm" type="submit">🗑</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted">No reminders yet.</p>
+  {% endif %}
+
+  <div class="mt-3">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">⬅ Back to Dashboard</a>
+  </div>
+</div>
+{% endblock %}

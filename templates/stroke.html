@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-header">
+          <h4 class="mb-0">Stroke Risk Check</h4>
+        </div>
+        <div class="card-body">
+          <p class="text-muted">Fill in the values below. This is a screening tool only — for any concerning symptoms seek medical care immediately.</p>
+
+          <form action="{{ url_for('predict_stroke') }}" method="post" class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small">Gender</label>
+              <select name="gender" class="form-select form-select-sm" required>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small">Age (years)</label>
+              <input name="age" type="number" min="0" step="0.1" class="form-control form-control-sm" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small">Hypertension</label>
+              <select name="hypertension" class="form-select form-select-sm" required>
+                <option value="0">0 — No</option>
+                <option value="1">1 — Yes</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small">Heart disease</label>
+              <select name="heart_disease" class="form-select form-select-sm" required>
+                <option value="0">0 — No</option>
+                <option value="1">1 — Yes</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small">Ever married</label>
+              <select name="ever_married" class="form-select form-select-sm">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small">Work type</label>
+              <select name="work_type" class="form-select form-select-sm">
+                <option value="Private">Private</option>
+                <option value="Self-employed">Self-employed</option>
+                <option value="Govt_job">Govt_job</option>
+                <option value="children">children</option>
+                <option value="Never_worked">never_worked</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small">Residence type</label>
+              <select name="Residence_type" class="form-select form-select-sm">
+                <option value="Urban">Urban</option>
+                <option value="Rural">Rural</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small">Avg glucose level (mg/dL)</label>
+              <input name="avg_glucose_level" type="number" step="0.1" class="form-control form-control-sm">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small">BMI</label>
+              <input name="bmi" type="number" step="0.1" class="form-control form-control-sm" >
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small">Smoking status</label>
+              <select name="smoking_status" class="form-select form-select-sm">
+                <option value="never smoked">Never smoked</option>
+                <option value="formerly smoked">Formerly smoked</option>
+                <option value="smokes">Smokes</option>
+                <option value="Unknown">Unknown</option>
+              </select>
+            </div>
+
+            <div class="col-12 text-end mt-2">
+              <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+              <button type="submit" class="btn btn-primary btn-sm">Predict</button>
+            </div>
+          </form>
+
+          <small class="form-text text-muted mt-3">
+            Note: this form must match the preprocessing pipeline column names exactly (gender, age, hypertension, heart_disease, ever_married, work_type, Residence_type, avg_glucose_level, bmi, smoking_status).
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

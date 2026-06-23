@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .result-header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .stat-card { background:#fff; border-radius:10px; padding:16px; box-shadow:0 6px 18px rgba(0,0,0,0.04); }
+  .plan-area { margin-top:18px; }
+  .explain-box { background: linear-gradient(90deg,#f5f7ff,#f7fbff); border-radius:10px; padding:14px; margin-top:12px; }
+  .week-accordion .card { border:1px solid #eef2f2; margin-bottom:8px; border-radius:8px; overflow:hidden; }
+  pre.plan-json { background:#f8f9fa; padding:12px; border-radius:6px; overflow:auto; }
+</style>
+
+<div class="container py-4">
+  <div class="result-header mb-2">
+    <div>
+      <h2 style="margin:0;">Stroke — Result
+        <span style="color:#d6336c; margin-left:8px;">{{ prediction }}</span>
+      </h2>
+      <div class="text-muted" style="margin-top:6px;">Checked on: {{ rec.date }}</div>
+    </div>
+
+    <div style="text-align:right;">
+      {% set pct = (proba * 100) | round(1) if proba is not none else (prob_pct if prob_pct is not none else None) %}
+      {% if pct is not none %}
+        {% if pct >= 75 %}
+          {% set risk_label = 'High' %}
+        {% elif pct >= 40 %}
+          {% set risk_label = 'Moderate' %}
+        {% else %}
+          {% set risk_label = 'Low' %}
+        {% endif %}
+      {% else %}
+        {% set risk_label = 'Unknown' %}
+      {% endif %}
+
+      <div class="plan-actions d-flex gap-2 align-items-center">
+        <div class="stat-card" style="min-width:140px;">
+          <small class="text-muted">Risk</small>
+          <div style="font-weight:700; font-size:1.1rem; margin-top:6px;">{{ risk_label }}</div>
+          <div class="small text-muted">Model assessment</div>
+        </div>
+
+        <div class="stat-card" style="min-width:160px;">
+          <small class="text-muted">Confidence</small>
+          <div style="font-weight:700; font-size:1.1rem; margin-top:6px;">
+            {% if pct is not none %} {{ pct }}% {% else %} N/A {% endif %}
+          </div>
+          {% if pct is not none %}
+            <div class="progress" style="height:8px; margin-top:8px; background:#eef6f5;">
+              <div class="progress-bar" role="progressbar" aria-valuenow="{{ pct }}" style="width: {{ pct }}%; background:#e74c3c"></div>
+            </div>
+            <div class="small text-muted mt-1">Model confidence</div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="explain-box">
+    <h5 style="margin-top:0;">What this means</h5>
+    <p class="mb-0">
+      {% if plan and plan.risk_bucket == 'high' %}
+        The model indicates a <strong>higher probability</strong> of stroke or elevated vascular risk. Please seek prompt clinical assessment — especially for sudden neurological symptoms.
+      {% elif plan and plan.risk_bucket == 'moderate' %}
+        The model suggests a <strong>moderate probability</strong>. Focus on blood pressure and glucose control, and follow the starter plan below.
+      {% else %}
+        The model suggests a <strong>low probability</strong> of immediate stroke risk. Continue prevention: manage blood pressure, avoid smoking, keep active.
+      {% endif %}
+    </p>
+    <div class="text-muted mt-2">If you have sudden numbness, difficulty speaking, confusion, face droop, or severe headache — seek emergency care immediately.</div>
+  </div>
+
+  <!-- Controls -->
+  <div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="d-flex align-items-center" style="gap:8px;">
+      <label class="small text-muted mb-0">View:</label>
+      <select id="weeksViewSelect" class="form-select form-select-sm" style="width:150px;">
+        <option value="all">All weeks</option>
+        <option value="2">2 weeks</option>
+        <option value="1">1 week</option>
+      </select>
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button id="savePlanBtn" class="btn btn-success btn-sm">Save Plan</button>
+      <button id="downloadJsonBtn" class="btn btn-outline-secondary btn-sm">Download JSON</button>
+    </div>
+  </div>
+
+  <div class="plan-area">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h4 style="margin-top:10px; margin-bottom:6px;">{{ plan.title if plan and plan.title else 'Action Plan' }}</h4>
+        <div class="text-muted">{{ plan.goal if plan and plan.goal else '' }}</div>
+      </div>
+      <div class="text-muted small">
+        Plan created: {{ plan.created_at if plan and plan.created_at else rec.date }}
+      </div>
+    </div>
+
+    <div class="row mt-3">
+      <div class="col-lg-8">
+        <div class="week-accordion" id="weekAccordion">
+          {% if plan and plan.weeks %}
+            {% for w in plan.weeks %}
+              <div class="card" data-week-index="{{ loop.index0 }}">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <strong>{{ w.week }}</strong>
+                      <div class="text-muted small">Week {{ loop.index }} — {{ w.week }}</div>
+                    </div>
+                    <div>
+                      <button class="btn btn-sm btn-link toggle-week" data-week="{{ loop.index0 }}">Toggle</button>
+                    </div>
+                  </div>
+
+                  <div class="mt-2 week-content">
+                    <div class="list-group">
+                      {% for day in w.days %}
+                        <div class="list-group-item" style="border:0; padding-left:0; padding-right:0;">
+                          <div class="d-flex justify-content-between">
+                            <div>
+                              <strong>{{ day.day }}</strong>
+                            </div>
+                          </div>
+                          <ul class="mb-0" style="margin-top:6px;">
+                            {% for t in day.tasks %}
+                              <li style="margin-bottom:4px;">{{ t }}</li>
+                            {% endfor %}
+                          </ul>
+                        </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="placeholder">No plan available.</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="stat-card">
+          <small class="text-muted">Plan summary</small>
+          <div style="margin-top:8px;">
+            <strong>Risk:</strong> {{ plan.risk_bucket|capitalize if plan and plan.risk_bucket else risk_label }}<br>
+            <strong>Intensity:</strong> {{ plan.intensity|capitalize if plan and plan.intensity else 'Personalized' }}<br>
+            <strong>Monitor every:</strong> {{ plan.monitoring_every_days if plan and plan.monitoring_every_days else 'As needed' }} days
+          </div>
+
+          <hr>
+
+          <div>
+            <small class="text-muted">Quick tips</small>
+            <ul class="mb-0" style="margin-top:6px;">
+              {% for tip in auto_tips %}
+                <li>{{ tip }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <hr>
+
+          <div>
+            <small class="text-muted">Inputs</small>
+            <ul class="mb-0" style="margin-top:6px;">
+              {% for k,v in inputs.items() %}
+                <li><strong>{{ k }}:</strong> {{ v }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <details>
+        <summary class="small text-muted">Show plan JSON</summary>
+        <pre class="plan-json" id="planJsonPre">{{ plan_json_raw | safe }}</pre>
+      </details>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // embed safe JS objects
+  const planObj = {{ plan_for_js | tojson | safe }};
+  const planJsonRaw = {{ plan_json_raw | tojson | safe }};
+
+  const downloadBtn = document.getElementById('downloadJsonBtn');
+  const saveBtn = document.getElementById('savePlanBtn');
+  const weeksSelect = document.getElementById('weeksViewSelect');
+  const weekCards = Array.from(document.querySelectorAll('#weekAccordion .card'));
+
+  // default to 1 week view
+  if (weeksSelect) { weeksSelect.value = '1'; }
+
+  function updateWeeksView() {
+    const val = weeksSelect.value;
+    let showCount = Infinity;
+    if (val === '1') showCount = 1;
+    else if (val === '2') showCount = 2;
+    weekCards.forEach((card, idx) => {
+      card.style.display = (idx < showCount) ? '' : 'none';
+    });
+  }
+  if (weeksSelect) {
+    weeksSelect.addEventListener('change', updateWeeksView);
+    updateWeeksView();
+  }
+
+  // week toggles
+  document.querySelectorAll('.toggle-week').forEach(btn => {
+    btn.addEventListener('click', function(){
+      const wIndex = parseInt(btn.getAttribute('data-week'), 10);
+      const card = document.querySelector('#weekAccordion .card[data-week-index="'+wIndex+'"]');
+      if (!card) return;
+      const content = card.querySelector('.week-content');
+      if (!content) return;
+      if (content.style.display === 'none' || getComputedStyle(content).display === 'none') {
+        content.style.display = '';
+      } else {
+        content.style.display = 'none';
+      }
+    });
+  });
+
+  // Download JSON
+  if (downloadBtn) {
+    downloadBtn.addEventListener('click', function(){
+      try {
+        const blob = new Blob([planJsonRaw], {type: "application/json;charset=utf-8"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = ((planObj.title || 'plan').replace(/\s+/g,'_').toLowerCase() || 'plan') + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error(err);
+        alert("Could not generate download.");
+      }
+    });
+  }
+
+  // Save Plan (AJAX)
+  if (saveBtn) {
+    saveBtn.addEventListener('click', async function(){
+      try {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+        const payload = {
+          disease: (planObj.summary && planObj.summary.prediction) ? planObj.summary.prediction : (planObj.title || 'Stroke'),
+          title: planObj.title || 'Stroke plan',
+          plan: planObj
+        };
+        const res = await fetch('/save_program', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          alert("Plan saved.");
+          if (data.view_url) {
+            setTimeout(() => { window.location.href = data.view_url; }, 600);
+          }
+        } else {
+          console.warn(data);
+          alert("Could not save plan. See console for details.");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Save error.");
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Plan';
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}
